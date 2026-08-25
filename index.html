@@ -1,1 +1,650 @@
 # Programme-Renfo
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Circuit PDC — Jambes / Cardio / Gainage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --turf-dark:#0f2818;
+    --turf:#173a24;
+    --turf-line:#2c5a3c;
+    --chalk:#f3efe2;
+    --chalk-dim:#c9d3c6;
+    --gold:#d8a13b;
+    --gold-dim:#6b5527;
+    --rest-blue:#3f7a94;
+    --rest-blue-dim:#1f3d49;
+    --tag-bdc:#7fae62;
+    --tag-cardio:#d8a13b;
+    --tag-mix:#5f9ec9;
+    --danger:#c4553c;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--turf-dark);
+    background-image:
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 1px, transparent 1px, transparent 64px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 1px, transparent 1px, transparent 64px);
+    color:var(--chalk);
+    font-family:'Barlow', sans-serif;
+    padding:20px 14px 48px;
+    min-height:100vh;
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:920px;margin:0 auto;}
+
+  header{margin-bottom:22px;}
+  .eyebrow{
+    font-family:'Barlow Condensed', sans-serif;
+    font-weight:700;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--gold);
+    font-size:13px;
+    margin-bottom:4px;
+  }
+  h1{
+    font-family:'Bebas Neue', sans-serif;
+    font-weight:400;
+    font-size:clamp(34px,6vw,52px);
+    letter-spacing:0.02em;
+    margin:0 0 6px;
+    line-height:0.95;
+  }
+  .subtitle{color:var(--chalk-dim);font-size:15px;max-width:60ch;}
+
+  /* ---- Scoreboard ---- */
+  .scoreboard{
+    background:linear-gradient(180deg,#0b1f13,#0a1a10);
+    border:1px solid var(--turf-line);
+    border-radius:4px;
+    padding:22px 22px 18px;
+    margin:22px 0 20px;
+    position:relative;
+    overflow:hidden;
+  }
+  .scoreboard::before{
+    content:"";
+    position:absolute; top:0; left:0; right:0; height:4px;
+    background:repeating-linear-gradient(90deg,var(--gold) 0 18px, transparent 18px 30px);
+    opacity:0.55;
+  }
+  .sb-top{
+    display:flex; justify-content:space-between; align-items:baseline;
+    flex-wrap:wrap; gap:8px;
+    font-family:'Barlow Condensed', sans-serif;
+    text-transform:uppercase; letter-spacing:0.12em;
+    font-size:13px; color:var(--chalk-dim);
+    margin-bottom:6px;
+  }
+  .sb-station-name{
+    font-family:'Bebas Neue', sans-serif;
+    font-size:clamp(24px,4.2vw,34px);
+    letter-spacing:0.01em;
+    color:var(--chalk);
+    min-height:1.1em;
+  }
+  .sb-next{font-size:13px; color:var(--chalk-dim); margin-top:2px; min-height:1.2em;}
+  .sb-next b{color:var(--chalk);font-weight:600;}
+
+  .sb-mid{
+    display:flex; align-items:center; justify-content:center; gap:26px;
+    margin:18px 0 10px;
+    flex-wrap:wrap;
+  }
+  .phase-pill{
+    font-family:'Barlow Condensed', sans-serif;
+    text-transform:uppercase; letter-spacing:0.14em; font-weight:700;
+    font-size:15px;
+    padding:5px 16px;
+    border-radius:2px;
+    border:1px solid var(--gold);
+    color:var(--gold);
+  }
+  .phase-pill.rest{border-color:var(--rest-blue); color:var(--rest-blue);}
+  .phase-pill.idle{border-color:var(--chalk-dim); color:var(--chalk-dim);}
+  .phase-pill.done{border-color:var(--tag-bdc); color:var(--tag-bdc);}
+
+  .clock{
+    font-family:'Bebas Neue', sans-serif;
+    font-size:clamp(64px,16vw,108px);
+    line-height:0.9;
+    letter-spacing:0.02em;
+    color:var(--gold);
+    text-shadow:0 0 24px rgba(216,161,59,0.25);
+    font-variant-numeric:tabular-nums;
+    transition:color .2s ease;
+  }
+  .clock.rest{color:var(--rest-blue); text-shadow:0 0 24px rgba(63,122,148,0.28);}
+  .clock.idle{color:var(--chalk-dim); text-shadow:none;}
+
+  .sb-bottom{
+    display:flex; align-items:center; justify-content:space-between;
+    flex-wrap:wrap; gap:14px; margin-top:12px;
+  }
+  .rounds-tally{display:flex; gap:6px; align-items:center; flex-wrap:wrap;}
+  .tally-round{display:flex; gap:3px;}
+  .tally-mark{
+    width:8px; height:26px; background:var(--turf-line); border-radius:1px;
+  }
+  .tally-mark.filled{background:var(--gold);}
+  .rounds-label{font-family:'Barlow Condensed',sans-serif; letter-spacing:0.1em; text-transform:uppercase; font-size:12px; color:var(--chalk-dim); margin-right:4px;}
+
+  .controls{display:flex; gap:10px; flex-wrap:wrap;}
+  button{
+    font-family:'Barlow Condensed', sans-serif;
+    text-transform:uppercase; letter-spacing:0.1em; font-weight:700;
+    font-size:14px;
+    padding:10px 20px;
+    border-radius:2px;
+    border:1px solid var(--turf-line);
+    background:transparent;
+    color:var(--chalk);
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  button:hover{border-color:var(--gold); color:var(--gold);}
+  button.primary{background:var(--gold); border-color:var(--gold); color:#1a1305;}
+  button.primary:hover{background:#e8b654; color:#1a1305;}
+  button.ghost{border-color:transparent; color:var(--chalk-dim);}
+  button.ghost:hover{color:var(--chalk);}
+  button:disabled{opacity:0.35; cursor:not-allowed;}
+  button:disabled:hover{border-color:var(--turf-line); color:var(--chalk);}
+
+  /* ---- Config panel ---- */
+  .config{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px;
+    background:var(--turf);
+    border:1px solid var(--turf-line);
+    border-radius:4px;
+    padding:18px 20px;
+    margin-bottom:26px;
+  }
+  @media (max-width:640px){ .config{grid-template-columns:1fr;} }
+  .config-block h3{
+    font-family:'Barlow Condensed', sans-serif;
+    text-transform:uppercase; letter-spacing:0.1em; font-size:13px;
+    color:var(--gold); margin:0 0 10px;
+  }
+  .pill-row{display:flex; gap:8px; flex-wrap:wrap;}
+  .pill{
+    font-family:'Barlow Condensed', sans-serif;
+    font-size:15px; font-weight:600; letter-spacing:0.03em;
+    padding:8px 14px;
+    border:1px solid var(--turf-line);
+    border-radius:2px;
+    cursor:pointer;
+    color:var(--chalk-dim);
+    background:transparent;
+    user-select:none;
+  }
+  .pill.active{border-color:var(--gold); color:var(--gold); background:rgba(216,161,59,0.08);}
+  .custom-rest{
+    display:flex; align-items:center; gap:8px; margin-top:8px; font-size:13px; color:var(--chalk-dim);
+  }
+  .custom-rest input{
+    width:56px; background:var(--turf-dark); border:1px solid var(--turf-line); color:var(--chalk);
+    padding:5px 8px; border-radius:2px; font-family:'Barlow',sans-serif;
+  }
+  .custom-rest.hidden{display:none;}
+  .meta-line{font-size:13px; color:var(--chalk-dim); margin-top:12px;}
+  .meta-line b{color:var(--chalk);}
+
+  /* ---- Exercise grid ---- */
+  .section-title{
+    font-family:'Barlow Condensed', sans-serif;
+    text-transform:uppercase; letter-spacing:0.12em; font-size:14px;
+    color:var(--gold); margin:28px 0 12px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .section-title::after{content:""; flex:1; height:1px; background:var(--turf-line);}
+
+  .exo-grid{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:10px;
+  }
+  @media (max-width:760px){ .exo-grid{grid-template-columns:repeat(2,1fr);} }
+  @media (max-width:420px){ .exo-grid{grid-template-columns:1fr;} }
+
+  .exo-card{
+    background:var(--turf);
+    border:1px solid var(--turf-line);
+    border-left:3px solid var(--tag-bdc);
+    border-radius:2px;
+    padding:12px 13px 13px;
+    display:flex; flex-direction:column; gap:6px;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .exo-card.cardio{border-left-color:var(--tag-cardio);}
+  .exo-card.mix{border-left-color:var(--tag-mix);}
+  .exo-card.active{background:#1f4a2f; border-color:var(--gold);}
+
+  .exo-num{
+    font-family:'Bebas Neue', sans-serif; font-size:12px; letter-spacing:0.1em;
+    color:var(--chalk-dim);
+  }
+  .exo-name{font-weight:600; font-size:15px; line-height:1.2;}
+  .exo-cue{font-size:12px; color:var(--chalk-dim); line-height:1.35; flex:1;}
+  .exo-video{
+    font-size:12px; color:var(--gold); text-decoration:none; font-weight:600;
+    display:inline-flex; align-items:center; gap:4px; margin-top:2px;
+  }
+  .exo-video:hover{text-decoration:underline;}
+
+  .legend{display:flex; gap:18px; flex-wrap:wrap; margin-top:8px; font-size:12px; color:var(--chalk-dim);}
+  .legend span{display:inline-flex; align-items:center; gap:6px;}
+  .legend i{width:10px; height:10px; border-radius:1px; display:inline-block;}
+
+  footer{margin-top:34px; font-size:12px; color:var(--chalk-dim); border-top:1px solid var(--turf-line); padding-top:14px;}
+
+  /* ---- Mobile ---- */
+  @media (max-width:600px){
+    .scoreboard{padding:16px 14px 14px;}
+    .sb-top{font-size:12px;}
+    .sb-mid{gap:14px; margin:14px 0 8px;}
+    .clock{font-size:clamp(56px,20vw,80px);}
+    .sb-bottom{flex-direction:column; align-items:stretch; gap:12px;}
+    .rounds-tally{justify-content:center;}
+    .controls{flex-direction:column; width:100%;}
+    .controls button{width:100%; padding:14px 16px; font-size:15px;}
+    .config{padding:16px;}
+    .pill{flex:1 1 auto; text-align:center; padding:10px 10px;}
+    .exo-card{padding:14px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Prépa physique · Bas de corps</div>
+    <h1>Circuit PDC — 12 exercices</h1>
+    <div class="subtitle">Jambes / cardio / gainage, tout au poids de corps. 2 tours minimum (≈24’), jusqu’à 4 tours si le temps le permet. Choisis le format de temps et lance le chrono.</div>
+  </header>
+
+  <!-- CONFIG -->
+  <div class="config">
+    <div class="config-block">
+      <h3>Format travail / récup</h3>
+      <div class="pill-row" id="timingPills">
+        <button class="pill active" data-work="40" data-rest="20">40’’ / 20’’</button>
+        <button class="pill" data-work="45" data-rest="15">45’’ / 15’’</button>
+        <button class="pill" data-work="50" data-rest="10">50’’ / 10’’</button>
+        <button class="pill" data-work="60" data-rest="custom">1’ / X</button>
+      </div>
+      <div class="custom-rest hidden" id="customRestRow">
+        Récup personnalisée : <input type="number" id="customRestInput" value="15" min="5" max="60"> sec
+      </div>
+    </div>
+    <div class="config-block">
+      <h3>Nombre de tours</h3>
+      <div class="pill-row" id="roundsPills">
+        <button class="pill active" data-rounds="2">2 tours</button>
+        <button class="pill" data-rounds="3">3 tours</button>
+        <button class="pill" data-rounds="4">4 tours</button>
+      </div>
+      <div class="meta-line" id="totalTimeLine">Durée totale estimée : <b>≈ 24 min</b> (12 exercices × 60’’ × 2 tours)</div>
+    </div>
+  </div>
+
+  <!-- SCOREBOARD / TIMER -->
+  <div class="scoreboard">
+    <div class="sb-top">
+      <span id="sbStationCount">Exercice — / 12</span>
+      <span id="sbRoundCount">Tour — / 2</span>
+    </div>
+    <div class="sb-station-name" id="sbStationName">Prêt à démarrer</div>
+    <div class="sb-next">Suivant : <b id="sbNextName">Squat sauté</b></div>
+
+    <div class="sb-mid">
+      <div class="phase-pill idle" id="phasePill">PRÊT</div>
+      <div class="clock idle" id="clockDisplay">00:40</div>
+    </div>
+
+    <div class="sb-bottom">
+      <div class="rounds-tally" id="roundsTally"></div>
+      <div class="controls">
+        <button class="ghost" id="btnSound" title="Activer / couper le son">🔔 Son : ON</button>
+        <button id="btnReset">Réinitialiser</button>
+        <button id="btnSkip">Exercice suivant ⏭️</button>
+        <button class="primary" id="btnStart">Démarrer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEGEND -->
+  <div class="legend">
+    <span><i style="background:var(--tag-bdc)"></i> Bas du corps</span>
+    <span><i style="background:var(--tag-cardio)"></i> Cardio</span>
+    <span><i style="background:var(--tag-mix)"></i> Haut du corps / gainage</span>
+  </div>
+
+  <!-- EXERCISE GRID -->
+  <div class="section-title">Les 12 exercices, dans l'ordre du circuit</div>
+  <div class="exo-grid" id="exoGrid"></div>
+
+  <footer>
+    Ordre pensé pour alterner les groupes musculaires (jambes → cardio → haut du corps/gainage) sur les 4 séries de 3 exercices, afin de limiter la fatigue locale entre deux passages sur le même groupe. L'exercice « Chaise (wall sit) » a été ajouté pour compléter les 4 exercices bas du corps annoncés — à remplacer si tu avais un autre exercice en tête.
+  </footer>
+
+</div>
+
+<script>
+const EXERCISES = [
+  {name:"Squat sauté", cat:"bdc", cue:"Descente contrôlée, extension complète en l'air, réception amortie sur l'avant-pied.", video:"https://www.youtube.com/watch?v=K_a0DHvVfaE"},
+  {name:"Burpees", cat:"cardio", cue:"Squat → planche → (pompe) → saut vertical. Rythme soutenu mais gainage tenu.", video:"https://www.youtube.com/watch?v=h7WdyjKd_PI"},
+  {name:"Pompes", cat:"mix", cue:"Corps aligné tête-talons, coudes ~45°, amplitude complète.", video:"https://www.youtube.com/watch?v=hnQJRGhL1eQ"},
+  {name:"Fentes bulgares sur chaise", cat:"bdc", cue:"Pied arrière posé sur la chaise, genou avant au-dessus de la cheville, buste droit.", video:"https://www.youtube.com/watch?v=M1xhRlf8poM"},
+  {name:"Jumping jack", cat:"cardio", cue:"Écart jambes + bras au-dessus de la tête en un seul temps, réception souple.", video:"https://www.youtube.com/watch?v=kefNHIKaNkU"},
+  {name:"Gainage banane", cat:"mix", cue:"Bas du dos plaqué au sol, bras et jambes tendus décollés, tenue continue.", video:"https://www.youtube.com/watch?v=oEaRgZXVkIM"},
+  {name:"Pont fessier unijambiste", cat:"bdc", cue:"1 jambe tendue, pousse dans le talon d'appui, bascule le bassin sans cambrer.", video:"https://www.youtube.com/watch?v=drZ7XaoLhkc"},
+  {name:"Mountain climber rapide", cat:"cardio", cue:"Position planche haute, genoux alternés vite vers la poitrine, hanches stables.", video:"https://www.youtube.com/watch?v=gXv9T1flQhU"},
+  {name:"Touché de cheville, jambes en l'air", cat:"mix", cue:"Jambes verticales, épaules décollées, on touche chevilles/tibias alternativement.", video:"https://www.youtube.com/watch?v=9liVD9q2Azo"},
+  {name:"Chaise (wall sit)", cat:"bdc", cue:"Dos plaqué au mur, genoux à 90°, gainage abdo maintenu tout du long.", video:"https://www.youtube.com/watch?v=GIubAh9Gh34"},
+  {name:"Montée de genoux haute, rapide", cat:"cardio", cue:"Genou à hauteur de hanche, appuis courts sur l'avant-pied, bras qui pompent.", video:"https://www.youtube.com/watch?v=InqHNBeGFs0"},
+  {name:"Superman planche", cat:"mix", cue:"Ventre au sol, bras et jambes tendus décollés simultanément, tenue gainée.", video:"https://www.youtube.com/watch?v=GN8FcKHsuXw"},
+];
+const CAT_LABEL = {bdc:"Bas du corps", cardio:"Cardio", mix:"Haut du corps / gainage"};
+
+// ---- render exercise grid ----
+const grid = document.getElementById('exoGrid');
+EXERCISES.forEach((ex, i) => {
+  const card = document.createElement('div');
+  card.className = 'exo-card ' + ex.cat;
+  card.id = 'exo-card-' + i;
+  card.innerHTML = `
+    <div class="exo-num">EXERCICE ${String(i+1).padStart(2,'0')} · ${CAT_LABEL[ex.cat]}</div>
+    <div class="exo-name">${ex.name}</div>
+    <div class="exo-cue">${ex.cue}</div>
+    <a class="exo-video" href="${ex.video}" target="_blank" rel="noopener">▶️ Voir la vidéo ↗️</a>
+  `;
+  grid.appendChild(card);
+});
+
+// ---- config state ----
+let workTime = 40, restTime = 20, rounds = 2;
+let usingCustomRest = false;
+
+const timingPills = document.querySelectorAll('#timingPills .pill');
+const customRestRow = document.getElementById('customRestRow');
+const customRestInput = document.getElementById('customRestInput');
+timingPills.forEach(p => p.addEventListener('click', () => {
+  if(state.running) return;
+  timingPills.forEach(x=>x.classList.remove('active'));
+  p.classList.add('active');
+  workTime = parseInt(p.dataset.work);
+  if(p.dataset.rest === 'custom'){
+    usingCustomRest = true;
+    restTime = parseInt(customRestInput.value) || 15;
+    customRestRow.classList.remove('hidden');
+  } else {
+    usingCustomRest = false;
+    restTime = parseInt(p.dataset.rest);
+    customRestRow.classList.add('hidden');
+  }
+  updateMeta();
+  resetTimerDisplay();
+}));
+customRestInput.addEventListener('input', () => {
+  if(usingCustomRest){ restTime = parseInt(customRestInput.value) || 15; updateMeta(); resetTimerDisplay(); }
+});
+
+const roundsPills = document.querySelectorAll('#roundsPills .pill');
+roundsPills.forEach(p => p.addEventListener('click', () => {
+  if(state.running) return;
+  roundsPills.forEach(x=>x.classList.remove('active'));
+  p.classList.add('active');
+  rounds = parseInt(p.dataset.rounds);
+  updateMeta();
+  renderTally();
+  resetTimerDisplay();
+}));
+
+function updateMeta(){
+  const perRound = EXERCISES.length * (workTime + restTime);
+  const total = perRound * rounds;
+  const mins = Math.round(total/60);
+  document.getElementById('totalTimeLine').innerHTML =
+    Durée totale estimée : <b>≈ ${mins} min</b> (12 exercices × ${workTime+restTime}’’ × ${rounds} tour${rounds>1?'s':''});
+  document.getElementById('sbRoundCount').textContent = Tour — / ${rounds};
+}
+
+// ---- rounds tally ----
+function renderTally(){
+  const el = document.getElementById('roundsTally');
+  el.innerHTML = '<span class="rounds-label">Tours</span>';
+  for(let r=0;r<rounds;r++){
+    const g = document.createElement('div');
+    g.className = 'tally-round';
+    g.id = 'tally-'+r;
+    for(let m=0;m<3;m++){
+      const mark = document.createElement('div');
+      mark.className = 'tally-mark';
+      g.appendChild(mark);
+    }
+    el.appendChild(g);
+  }
+}
+function fillTally(roundIdx, stationInRoundIdx){
+  // 12 stations per round -> fill 3 marks progressively as thirds complete
+  const g = document.getElementById('tally-'+roundIdx);
+  if(!g) return;
+  const marks = g.querySelectorAll('.tally-mark');
+  const filledCount = Math.floor((stationInRoundIdx+1) / 4); // 0..3
+  marks.forEach((m,i) => { if(i < filledCount) m.classList.add('filled'); });
+}
+
+// ---- timer state machine ----
+const state = {
+  running:false, paused:false,
+  roundIdx:0, stationIdx:0,
+  phase:'idle', // idle | work | rest | done
+  secondsLeft:0,
+  intervalId:null,
+};
+
+const el = {
+  stationCount: document.getElementById('sbStationCount'),
+  roundCount: document.getElementById('sbRoundCount'),
+  stationName: document.getElementById('sbStationName'),
+  nextName: document.getElementById('sbNextName'),
+  phasePill: document.getElementById('phasePill'),
+  clock: document.getElementById('clockDisplay'),
+  btnStart: document.getElementById('btnStart'),
+  btnReset: document.getElementById('btnReset'),
+  btnSkip: document.getElementById('btnSkip'),
+  btnSound: document.getElementById('btnSound'),
+};
+
+let soundOn = true;
+el.btnSound.addEventListener('click', () => {
+  soundOn = !soundOn;
+  el.btnSound.textContent = soundOn ? '🔔 Son : ON' : '🔕 Son : OFF';
+});
+
+function fmt(s){
+  const m = Math.floor(s/60).toString().padStart(2,'0');
+  const ss = (s%60).toString().padStart(2,'0');
+  return m+':'+ss;
+}
+
+function beep(freq, dur){
+  if(!soundOn) return;
+  try{
+    const ctx = beep._ctx || (beep._ctx = new (window.AudioContext||window.webkitAudioContext)());
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.frequency.value = freq;
+    osc.type = 'sine';
+    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime + dur);
+  }catch(e){}
+}
+
+function clearActiveCard(){
+  document.querySelectorAll('.exo-card.active').forEach(c=>c.classList.remove('active'));
+}
+function setActiveCard(i){
+  clearActiveCard();
+  const c = document.getElementById('exo-card-'+i);
+  if(c){ c.classList.add('active'); c.scrollIntoView({behavior:'smooth', block:'nearest', inline:'nearest'}); }
+}
+
+function updateDisplay(){
+  el.stationCount.textContent = state.phase==='idle' ? 'Exercice — / 12' : Exercice ${state.stationIdx+1} / 12;
+  el.roundCount.textContent = Tour ${state.phase==='idle' ? '—' : state.roundIdx+1} / ${rounds};
+  const current = EXERCISES[state.stationIdx];
+  const nextIdx = (state.stationIdx+1) % EXERCISES.length;
+  el.nextName.textContent = state.phase==='done' ? '—' : EXERCISES[nextIdx].name;
+
+  el.clock.classList.remove('rest','idle');
+  el.phasePill.classList.remove('rest','idle','done');
+
+  if(state.phase==='idle'){
+    el.stationName.textContent = 'Prêt à démarrer';
+    el.phasePill.textContent = 'PRÊT';
+    el.phasePill.classList.add('idle');
+    el.clock.classList.add('idle');
+    el.clock.textContent = fmt(workTime);
+  } else if(state.phase==='work'){
+    el.stationName.textContent = current.name;
+    el.phasePill.textContent = 'TRAVAIL';
+    el.clock.textContent = fmt(state.secondsLeft);
+    setActiveCard(state.stationIdx);
+  } else if(state.phase==='rest'){
+    el.stationName.textContent = 'Récupération';
+    el.phasePill.textContent = 'RÉCUP';
+    el.phasePill.classList.add('rest');
+    el.clock.classList.add('rest');
+    el.clock.textContent = fmt(state.secondsLeft);
+  } else if(state.phase==='done'){
+    el.stationName.textContent = 'Circuit terminé 💪';
+    el.phasePill.textContent = 'TERMINÉ';
+    el.phasePill.classList.add('done');
+    el.clock.classList.add('idle');
+    el.clock.textContent = '00:00';
+    clearActiveCard();
+  }
+}
+
+function tick(){
+  state.secondsLeft--;
+  if(state.secondsLeft <= 3 && state.secondsLeft > 0){ beep(880, 0.08); }
+  if(state.secondsLeft <= 0){
+    advancePhase();
+    return;
+  }
+  updateDisplay();
+}
+
+function advancePhase(){
+  const isLastStation = state.stationIdx === EXERCISES.length - 1;
+  const isLastRound = state.roundIdx === rounds - 1;
+
+  if(state.phase === 'work'){
+    fillTally(state.roundIdx, state.stationIdx);
+    if(isLastStation && isLastRound){
+      beep(1200, 0.25);
+      finish();
+      return;
+    }
+    state.phase = 'rest';
+    state.secondsLeft = restTime;
+    beep(440, 0.15);
+    updateDisplay();
+    return;
+  }
+
+  if(state.phase === 'rest'){
+    if(isLastStation){
+      state.stationIdx = 0;
+      state.roundIdx++;
+    } else {
+      state.stationIdx++;
+    }
+    state.phase = 'work';
+    state.secondsLeft = workTime;
+    beep(660, 0.15);
+    updateDisplay();
+    return;
+  }
+}
+
+function finish(){
+  clearInterval(state.intervalId);
+  state.running = false;
+  state.phase = 'done';
+  updateDisplay();
+  el.btnStart.textContent = 'Redémarrer';
+  el.btnStart.disabled = false;
+  el.btnSkip.disabled = true;
+}
+
+function startTimer(){
+  if(state.paused){
+    state.paused = false;
+    el.btnStart.textContent = 'Pause';
+    state.intervalId = setInterval(tick, 1000);
+    return;
+  }
+  state.running = true;
+  state.roundIdx = 0;
+  state.stationIdx = 0;
+  state.phase = 'work';
+  state.secondsLeft = workTime;
+  renderTally();
+  updateDisplay();
+  el.btnStart.textContent = 'Pause';
+  el.btnSkip.disabled = false;
+  state.intervalId = setInterval(tick, 1000);
+}
+
+function pauseTimer(){
+  clearInterval(state.intervalId);
+  state.paused = true;
+  el.btnStart.textContent = 'Reprendre';
+}
+
+el.btnStart.addEventListener('click', () => {
+  if(state.phase === 'done'){ resetTimerDisplay(); startTimer(); return; }
+  if(!state.running){ startTimer(); }
+  else if(state.paused){ startTimer(); }
+  else { pauseTimer(); }
+});
+
+el.btnReset.addEventListener('click', () => { resetTimerDisplay(); });
+
+el.btnSkip.addEventListener('click', () => {
+  if(!state.running) return;
+  // jump straight to end of current phase
+  state.secondsLeft = 1;
+  tick();
+});
+
+function resetTimerDisplay(){
+  clearInterval(state.intervalId);
+  state.running = false; state.paused = false;
+  state.roundIdx = 0; state.stationIdx = 0; state.phase = 'idle'; state.secondsLeft = workTime;
+  el.btnStart.textContent = 'Démarrer';
+  el.btnStart.disabled = false;
+  el.btnSkip.disabled = true;
+  clearActiveCard();
+  renderTally();
+  updateDisplay();
+}
+
+// init
+updateMeta();
+renderTally();
+resetTimerDisplay();
+</script>
+</body>
+</html>
